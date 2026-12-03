@@ -28,3 +28,31 @@ Thumbs.db
 # Editors
 .vscode/
 .idea/
+
+# Backups
+*.bak
+*.backup
+*.tar
+*.tar.gz
+*.zip
+
+# Local data
+data/
+
+
+# Virtual machine images
+*.vdi
+*.vmdk
+*.vbox
+*.ova
+
+# Archives of virtual machines
+*.vdi.zip
+
+# R history
+.Rhistory
+
+# Temporary files
+*.log
+__pycache__/
+*.pyc

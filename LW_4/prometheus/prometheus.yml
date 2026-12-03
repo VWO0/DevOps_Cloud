@@ -1,0 +1,28 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['prometheus:9090']
+        labels:
+          instance: 'linux-mint'
+          role: 'monitoring'
+          environment: 'lab'
+
+  - job_name: 'node'
+    static_configs:
+      - targets: ['node-exporter:9100']
+        labels:
+          instance: 'linux-mint'
+          role: 'server'
+          environment: 'lab'
+
+  - job_name: 'power'
+    static_configs:
+      - targets: ['power-exporter:9200']
+        labels:
+          instance: 'ups-simulator'
+          role: 'power'
+          environment: 'lab'

@@ -1,0 +1,81 @@
+---
+- name: Управління інфраструктурою моніторингу LW4
+  hosts: localhost
+  connection: local
+  become: false
+  gather_facts: false
+
+  vars:
+    project_dir: "{{ playbook_dir }}/.."
+
+  tasks:
+    - name: Перевірка доступності Docker
+      ansible.builtin.command: docker info
+      changed_when: false
+
+    - name: Перевірка Docker Compose
+      ansible.builtin.command: docker compose version
+      changed_when: false
+
+    - name: Запуск інфраструктури моніторингу
+      ansible.builtin.command: docker compose up -d
+      args:
+        chdir: "{{ project_dir }}"
+      changed_when: false
+
+    - name: Перевірка доступності Grafana
+      ansible.builtin.uri:
+        url: http://localhost:3000/api/health
+        method: GET
+        status_code: 200
+      register: grafana_health
+      until: grafana_health.status == 200
+      retries: 10
+      delay: 3
+
+    - name: Перевірка доступності Prometheus
+      ansible.builtin.uri:
+        url: http://localhost:9090/-/healthy
+        method: GET
+        status_code: 200
+      register: prometheus_health
+      until: prometheus_health.status == 200
+      retries: 10
+      delay: 3
+
+    - name: Перевірка Node Exporter
+      ansible.builtin.uri:
+        url: http://localhost:9100/metrics
+        method: GET
+        status_code: 200
+      register: node_health
+      until: node_health.status == 200
+      retries: 10
+      delay: 3
+
+    - name: Перевірка Power Exporter
+      ansible.builtin.uri:
+        url: http://localhost:9200/metrics
+        method: GET
+        status_code: 200
+      register: power_health
+      until: power_health.status == 200
+      retries: 10
+      delay: 3
+
+    - name: Перевірка стану контейнерів
+      ansible.builtin.command: docker compose ps
+      args:
+        chdir: "{{ project_dir }}"
+      register: containers_status
+      changed_when: false
+
+    - name: Виведення підсумку
+      ansible.builtin.debug:
+        msg:
+          - "Grafana: HTTP {{ grafana_health.status }}"
+          - "Prometheus: HTTP {{ prometheus_health.status }}"
+          - "Node Exporter: HTTP {{ node_health.status }}"
+          - "Power Exporter: HTTP {{ power_health.status }}"
+          - "Усі перевірки успішні."
+          - "{{ containers_status.stdout_lines }}"

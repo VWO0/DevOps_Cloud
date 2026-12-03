@@ -1,0 +1,5 @@
+Configuration,CPU_percent,Throughput_Mbps,Average_Watts,Latency_ms,Energy_Efficiency_W_per_Gbps,Notes
+Idle,,,,,,
+L2_HW_yes,,,,,,
+L2_HW_no,,,,,,
+L3_VLAN,,,,,,

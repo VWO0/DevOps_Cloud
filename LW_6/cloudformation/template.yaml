@@ -1,0 +1,18 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: LW6 - Static website infrastructure
+
+Resources:
+  LW6WebsiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: error.html
+      Tags:
+        - Key: Project
+          Value: DevOps-LW6
+
+Outputs:
+  WebsiteBucketName:
+    Description: Name of the created S3 bucket
+    Value: !Ref LW6WebsiteBucket

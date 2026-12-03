@@ -1,0 +1,35 @@
+---
+- name: LW6 - Infrastructure Configuration
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  tasks:
+    - name: Create web server directory
+      ansible.builtin.file:
+        path: /tmp/lw6-web
+        state: directory
+        mode: '0755'
+
+    - name: Deploy web page
+      ansible.builtin.copy:
+        dest: /tmp/lw6-web/index.html
+        content: |
+          <!DOCTYPE html>
+          <html>
+          <head><title>DevOps LW6</title></head>
+          <body>
+            <h1>Infrastructure as Code</h1>
+            <p>Service deployed with Ansible</p>
+          </body>
+          </html>
+        mode: '0644'
+
+    - name: Deploy service configuration
+      ansible.builtin.copy:
+        dest: /tmp/lw6-web/service.conf
+        content: |
+          service_name=lw6-web
+          environment=testing
+          managed_by=ansible
+        mode: '0644'
